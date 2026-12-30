@@ -111,5 +111,5 @@ A reindexação foi desenhada como "indexar o que é novo ou mudou" (diferencial
 
 ## Referências a completar depois da suíte e das ADRs
 
-- ADR: *a completar* (invalidação de derivados quando a base muda, INC-03)
+- ADR: [0002 — reconciliação e invalidação de derivados](../adr/0002-reconciliar-versao-base.md) (INC-03)
 - Itens da suíte: inc03-remocao-pergunta-antiga, inc03-remocao-pergunta-nova, inc03-alteracao-pergunta-antiga, inc03-alteracao-semantica; não-regressão: nreg-alteracao-pergunta-nova (ver ../../evals/README.md).
