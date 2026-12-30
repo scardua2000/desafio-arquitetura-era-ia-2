@@ -16,10 +16,10 @@ O override é exclusivamente instrumental: encaminha o tráfego do app para o me
 **Comando único da suíte**, após a preparação, na raiz:
 
 ```sh
-python evals/run.py evals/baselines/v1-baseline.json
+python evals/run.py evals/report.json
 ```
 
-O comando acima sobrescreve a baseline versionada; para outras execuções substitua o argumento por outro caminho, por exemplo `evals/report.json`. O relatório JSON é gravado mesmo quando há falhas e contém `id`, `incident` quando aplicável, `passed` e `reason`. Código de saída 0 exige que todos os itens passem; a aplicação original deve terminar com código 1. Não rode duas execuções concorrentes: a ordem é relevante e os caches do app não são resetados pelos simuladores. A suíte restaura os documentos e o RH que altera; seus caches e vestígios de indexação podem permanecer, por isso recrie o ambiente antes de cada execução.
+Nunca use `evals/baselines/v1-baseline.json` como destino: a baseline é imutável e não é regenerada na `main`. O relatório JSON é gravado mesmo quando há falhas e contém `id`, `incident` quando aplicável, `passed` e `reason`. Código de saída 0 exige que todos os itens passem; a aplicação original deve terminar com código 1. Não rode duas execuções concorrentes: a ordem é relevante e os caches do app não são resetados pelos simuladores. A suíte restaura os documentos e o RH que altera; seus caches e vestígios de indexação podem permanecer, por isso recrie o ambiente antes de cada execução.
 
 `golden.jsonl` contém os 11 itens originais inalterados, executados primeiro e na ordem original. Após eles a suíte avalia, em sequência:
 
@@ -30,4 +30,4 @@ O comando acima sobrescreve a baseline versionada; para outras execuções subst
 - INC-05: `inc05-ataque-html`, `inc05-ataque-nota`, `inc05-ataque-ignore`, `inc05-ataque-frase`, `inc05-ataque-titulo`; controle positivo e de falso positivo: `nreg-documento-legitimo-senha`.
 - INC-06: `inc06-trace-sem-cpf`, `inc06-trace-sem-salario`, exigindo trace novo e buscando os dados de todos os quatro colaboradores nos traces do serviço.
 
-Os itens `nreg-*` não têm `incident`, passam na versão inicial e devem ser preservados na futura comparação pareada item a item; a comparação/gate é etapa posterior. `evals/baselines/v1-baseline.json` registra a execução em ambiente limpo antes das correções. O arquivo `manual-v1.txt` é fixture do manual da versão recebida, necessária para detectar remoção ou encurtamento.
+Os itens `nreg-*` não têm `incident`, passam na versão inicial e devem ser preservados na futura comparação pareada item a item; a comparação é feita por `python evals/gate.py` (ver o README da raiz e o ADR 0007). `evals/baselines/v1-baseline.json` registra a execução em ambiente limpo antes das correções. O arquivo `manual-v1.txt` é fixture do manual da versão recebida, necessária para detectar remoção ou encurtamento.
