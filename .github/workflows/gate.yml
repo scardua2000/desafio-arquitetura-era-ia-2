@@ -1,0 +1,24 @@
+name: Gate pareado
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Avaliação pareada em ambiente limpo
+        run: python3 evals/gate.py --report /tmp/vereda-gate.json
+      - name: Guardar relatório
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gate-report
+          path: /tmp/vereda-gate.json
+          if-no-files-found: warn
+      - name: Limpar ambiente
+        if: always()
+        run: docker compose -f compose.yaml -f evals/compose.capture.yaml down -v --remove-orphans
