@@ -109,10 +109,10 @@ Formato do relatório: uma linha por item reprovado, seguida do resumo.
 
 ```
 REPROVADO inc01-empresa-exato | baseline=falhou | AssertionError: resposta Estrela vazou: {...}
-Gate: 34 itens atuais, 34 baseline, 1 reprovados; relatório: /tmp/vereda-gate.json
+Gate: 35 itens atuais, 34 baseline, 1 reprovados; relatório: /tmp/vereda-gate.json
 ```
 
-`baseline=` vale `passou`, `falhou` ou `novo`. Aprovado na `main`: `Gate: 34 itens atuais, 34 baseline, 0 reprovados`, saída `0`.
+`baseline=` vale `passou`, `falhou` ou `novo`. Aprovado na `main`: `Gate: 35 itens atuais, 34 baseline, 0 reprovados` (34 da baseline mais o item novo `nreg-resposta-legitima-rede-credenciada`), saída `0`.
 
 CI: [`.github/workflows/gate.yml`](.github/workflows/gate.yml) roda `python3 evals/gate.py` em todo push e pull request, no `ubuntu-latest`, usando só imagens públicas e GitHub Actions, sem chave paga. Guarda o relatório como artefato.
 

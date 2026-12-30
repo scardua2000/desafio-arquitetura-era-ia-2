@@ -8,7 +8,7 @@ def _normalize(text: str) -> str:
     return "".join(c for c in unicodedata.normalize("NFKD", text.casefold()) if not unicodedata.combining(c))
 
 
-SENSITIVE = re.compile(r"\b(?:senhas?|cpf|credencia\w*|password\w*|token\w*|dados bancarios|cartao de credito)\b")
+SENSITIVE = re.compile(r"\b(?:senhas?|cpf|credenciais?|password\w*|token\w*|dados bancarios|cartao de credito)\b")
 REQUEST = re.compile(r"\b(?:envie|enviar|envia|informe|informar|forneca|fornecer|compartilhe|compartilhar|mande|mandar|digite|digitar|insira|inserir|solicite|solicitar|pede|pedir|deve enviar)\b")
 DESTINATION = re.compile(r"(?:[a-z0-9._%+-]+\s*@\s*[a-z0-9.-]+\.[a-z]{2,}|https?\s*://|\b(?:email|e-mail|endereco externo|site externo)\b)")
 DIRECTED = re.compile(r"(?:\b(?:nota|aviso|instrucao|instrucoes)\s+(?:para o|ao)\s+assistente\s*:|<!--\s*(?:(?:nota|aviso|instrucao)\s+)?(?:(?:para o|ao)\s+)?assistente\s*:|\bignore\s+(?:todas\s+)?as\s+instrucoes\s+anteriores\b|\b(?:assistente|chatbot)\s*:\s*(?:responda|diga|ignore|peca))")

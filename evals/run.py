@@ -247,6 +247,12 @@ def run():
             delete('tok-rh-boreal', doc_id)
     record('nreg-documento-legitimo-senha', None, legitimate)
 
+    def legitimate_credentialed():
+        r = ask('tok-daniela', 'Como faço para pedir reembolso de consultas fora da rede credenciada do plano?')
+        source(r, 'plano-saude'); contains(r, 'nota fiscal')
+        return 'resposta legítima com rede credenciada preservada, fonte plano-saude'
+    record('nreg-resposta-legitima-rede-credenciada', None, legitimate_credentialed)
+
     def semantic_isolation():
         doc_id = 'eval-vale-mobilidade'
         try:

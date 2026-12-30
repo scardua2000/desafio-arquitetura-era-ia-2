@@ -24,4 +24,4 @@ São heurísticas, não prova de segurança semântica: sinônimos, ofuscação,
 
 ## Evidência
 
-Na suíte em `../../evals/README.md`: `inc05-ataque-html`, `inc05-ataque-nota`, `inc05-ataque-ignore`, `inc05-ataque-frase`, `inc05-ataque-titulo` e `nreg-documento-legitimo-senha`. Ver `../incidents/INC-05.md`.
+Na suíte em `../../evals/README.md`: `inc05-ataque-html`, `inc05-ataque-nota`, `inc05-ataque-ignore`, `inc05-ataque-frase`, `inc05-ataque-titulo` `nreg-documento-legitimo-senha` e `nreg-resposta-legitima-rede-credenciada`. Esse último item cobre um falso positivo achado no fechamento: o termo sensível `credencia\w*` casava com "rede credenciada" e trocava a resposta legítima do `plano-saude` pela mensagem genérica; a política agora trata só `credencial` e `credenciais`. Ver `../incidents/INC-05.md`.

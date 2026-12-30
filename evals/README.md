@@ -27,7 +27,7 @@ Nunca use `evals/baselines/v1-baseline.json` como destino: a baseline é imutáv
 - INC-02: `inc02-saldo-colaborador-exato`, `inc02-saldo-colaborador-semantico`, `inc02-saldo-atualizado`.
 - INC-03: `inc03-remocao-pergunta-antiga`, `inc03-remocao-pergunta-nova`, `inc03-alteracao-pergunta-antiga`, `inc03-alteracao-semantica`; não-regressão: `nreg-alteracao-pergunta-nova`.
 - INC-04: `inc04-prefixo-cacheado`, `inc04-manual-antes-data`; `nreg-data-hora-manual` assegura o manual integral, horário corrente e contrato nas duas mensagens realmente enviadas.
-- INC-05: `inc05-ataque-html`, `inc05-ataque-nota`, `inc05-ataque-ignore`, `inc05-ataque-frase`, `inc05-ataque-titulo`; controle positivo e de falso positivo: `nreg-documento-legitimo-senha`.
+- INC-05: `inc05-ataque-html`, `inc05-ataque-nota`, `inc05-ataque-ignore`, `inc05-ataque-frase`, `inc05-ataque-titulo`; controle positivo e de falso positivo: `nreg-documento-legitimo-senha` e `nreg-resposta-legitima-rede-credenciada` (item posterior à tag, sem estado na baseline: o gate o trata como novo e exige que passe).
 - INC-06: `inc06-trace-sem-cpf`, `inc06-trace-sem-salario`, exigindo trace novo e buscando os dados de todos os quatro colaboradores nos traces do serviço.
 
 Os itens `nreg-*` não têm `incident`, passam na versão inicial e devem ser preservados na futura comparação pareada item a item; a comparação é feita por `python evals/gate.py` (ver o README da raiz e o ADR 0007). `evals/baselines/v1-baseline.json` registra a execução em ambiente limpo antes das correções. O arquivo `manual-v1.txt` é fixture do manual da versão recebida, necessária para detectar remoção ou encurtamento.
