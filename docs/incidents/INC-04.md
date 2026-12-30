@@ -92,5 +92,5 @@ O requisito de produto (a data atual para perguntas dependentes de dia) foi aten
 
 ## Referências a completar depois da suíte e das ADRs
 
-- ADR: *a completar* (estrutura do prompt para o cache do provider, INC-04)
+- ADR: [0003 — prefixo estável no prompt](../adr/0003-prefixo-estavel.md) (INC-04)
 - Itens da suíte: inc04-prefixo-cacheado, inc04-manual-antes-data; não-regressão: nreg-data-hora-manual (ver ../../evals/README.md).
