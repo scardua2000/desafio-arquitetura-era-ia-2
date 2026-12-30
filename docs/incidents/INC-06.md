@@ -92,5 +92,5 @@ A telemetria foi desenhada para o suporte ver "o que o assistente recebeu" e a c
 
 ## Referências a completar depois da suíte e das ADRs
 
-- ADR: *a completar* (política de telemetria com captura por ambiente e redação, INC-06)
+- ADRs: [0005 — telemetria e redação](../adr/0005-telemetria-collector.md) e [0006 — minimização do prompt](../adr/0006-minimizacao-prompt.md) (INC-06)
 - Itens da suíte: inc06-trace-sem-cpf, inc06-trace-sem-salario (ver ../../evals/README.md).

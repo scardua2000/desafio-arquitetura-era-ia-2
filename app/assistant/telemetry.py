@@ -18,4 +18,9 @@ def setup() -> None:
     trace.set_tracer_provider(provider)
 
 
+def capture_content() -> bool:
+    """Somente ambiente explicitamente development habilita conteúdo nos traces."""
+    return config.APP_ENV.lower() == "development"
+
+
 tracer = trace.get_tracer("assistant")

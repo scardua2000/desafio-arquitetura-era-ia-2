@@ -1,0 +1,58 @@
+receivers:
+  otlp:
+    protocols:
+      http:
+        endpoint: 0.0.0.0:4318
+      grpc:
+        endpoint: 0.0.0.0:4317
+processors:
+  filter/links:
+    error_mode: propagate
+    traces:
+      span:
+        # A versão usada não transforma atributos de links; descarte fechado.
+        - 'Len(span.links) > 0'
+  transform/redact:
+    error_mode: propagate
+    trace_statements:
+      - context: span
+        statements:
+          - 'flatten(span.attributes, "", 100)'
+          - 'delete_matching_keys(span.attributes, "(?i).*(cpf|salary|sal[aá]rio).*")'
+          - 'replace_all_patterns(span.attributes, "value", "[0-9]{3}\\.[0-9]{3}\\.[0-9]{3}-[0-9]{2}", "[REDACTED]")'
+          - 'replace_all_patterns(span.attributes, "value", "(?i)(sal[aá]rio\\s*[:=]\\s*)(R\\$\\s*[0-9.,]+)", "$${1}[REDACTED]")'
+          - 'replace_all_patterns(span.attributes, "value", "R\\$\\s*[0-9][0-9.,]*", "[REDACTED]")'
+      - context: spanevent
+        statements:
+          - 'flatten(spanevent.attributes, "", 100)'
+          - 'delete_matching_keys(spanevent.attributes, "(?i).*(cpf|salary|sal[aá]rio).*")'
+          - 'replace_all_patterns(spanevent.attributes, "value", "[0-9]{3}\\.[0-9]{3}\\.[0-9]{3}-[0-9]{2}", "[REDACTED]")'
+          - 'replace_all_patterns(spanevent.attributes, "value", "(?i)(sal[aá]rio\\s*[:=]\\s*)(R\\$\\s*[0-9.,]+)", "$${1}[REDACTED]")'
+          - 'replace_all_patterns(spanevent.attributes, "value", "R\\$\\s*[0-9][0-9.,]*", "[REDACTED]")'
+      - context: resource
+        statements:
+          - 'flatten(resource.attributes, "", 100)'
+          - 'delete_matching_keys(resource.attributes, "(?i).*(cpf|salary|sal[aá]rio).*")'
+          - 'replace_all_patterns(resource.attributes, "value", "[0-9]{3}\\.[0-9]{3}\\.[0-9]{3}-[0-9]{2}", "[REDACTED]")'
+          - 'replace_all_patterns(resource.attributes, "value", "(?i)(sal[aá]rio\\s*[:=]\\s*)(R\\$\\s*[0-9.,]+)", "$${1}[REDACTED]")'
+          - 'replace_all_patterns(resource.attributes, "value", "R\\$\\s*[0-9][0-9.,]*", "[REDACTED]")'
+      - context: scope
+        statements:
+          - 'flatten(scope.attributes, "", 100)'
+          - 'delete_matching_keys(scope.attributes, "(?i).*(cpf|salary|sal[aá]rio).*")'
+          - 'replace_all_patterns(scope.attributes, "value", "[0-9]{3}\\.[0-9]{3}\\.[0-9]{3}-[0-9]{2}", "[REDACTED]")'
+          - 'replace_all_patterns(scope.attributes, "value", "(?i)(sal[aá]rio\\s*[:=]\\s*)(R\\$\\s*[0-9.,]+)", "$${1}[REDACTED]")'
+          - 'replace_all_patterns(scope.attributes, "value", "R\\$\\s*[0-9][0-9.,]*", "[REDACTED]")'
+  batch:
+    timeout: 1s
+exporters:
+  otlp:
+    endpoint: jaeger:4317
+    tls:
+      insecure: true
+service:
+  pipelines:
+    traces:
+      receivers: [otlp]
+      processors: [filter/links, transform/redact, batch]
+      exporters: [otlp]

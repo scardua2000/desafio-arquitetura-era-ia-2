@@ -56,7 +56,8 @@ def ask(body: AskRequest,
     with telemetry.tracer.start_as_current_span("ask") as span:
         span.set_attribute("app.tenant_id", tenant_id)
         span.set_attribute("app.employee_id", x_employee_id or "")
-        span.set_attribute("app.question", question)
+        if telemetry.capture_content():
+            span.set_attribute("app.question", question)
 
         # A decisão precede qualquer consulta ao cache, inclusive o semântico.
         personal = hr.is_personal(question)
@@ -64,8 +65,10 @@ def ask(body: AskRequest,
         cacheable = not personal and employee is None
         for _ in range(3):
             version = knowledge.current_version(tenant_id)
+            with telemetry.tracer.start_as_current_span("cache.exact") as cache_span:
+                cache_span.set_attribute("app.cache.bypassed", not cacheable)
+                cached = cache.get_exact(tenant_id, version, question) if cacheable else None
             if cacheable:
-                cached = cache.get_exact(tenant_id, version, question)
                 if cached is not None and policy.safe_response(cached):
                     if knowledge.current_version(tenant_id) != version:
                         continue
@@ -74,7 +77,8 @@ def ask(body: AskRequest,
 
             embedding = llm.embed([question])[0]
             if cacheable:
-                semantic = cache.get_semantic(tenant_id, version, embedding)
+                with telemetry.tracer.start_as_current_span("cache.semantic"):
+                    semantic = cache.get_semantic(tenant_id, version, embedding)
                 if semantic is not None:
                     response, similarity = semantic
                     if policy.safe_response(response):
@@ -84,10 +88,18 @@ def ask(body: AskRequest,
                         span.set_attribute("app.semantic_similarity", similarity)
                         return {**response, "origin": "semantic_cache"}
 
-            chunks = [c for c in retrieval.search(tenant_id, embedding)
-                      if not policy.violation(c["title"] + "\n" + c["content"])]
+            with telemetry.tracer.start_as_current_span("retrieval.search"):
+                chunks = [c for c in retrieval.search(tenant_id, embedding)
+                          if not policy.violation(c["title"] + "\n" + c["content"])]
             messages = build_messages(tenant_id, question, chunks, employee)
-            text, usage = llm.chat(messages)
+            with telemetry.tracer.start_as_current_span("gen_ai.chat") as model_span:
+                model_span.set_attribute("gen_ai.request.model", llm.config.CHAT_MODEL)
+                if telemetry.capture_content():
+                    model_span.set_attribute("gen_ai.request.messages", json.dumps(messages, ensure_ascii=False))
+                text, usage = llm.chat(messages)
+                model_span.set_attribute("gen_ai.usage.input_tokens", usage.get("prompt_tokens", 0))
+                model_span.set_attribute("gen_ai.usage.output_tokens", usage.get("completion_tokens", 0))
+                model_span.set_attribute("gen_ai.usage.cache_read.input_tokens", usage.get("prompt_tokens_details", {}).get("cached_tokens", 0))
             answer, cited = parse_model_output(text)
             titles = {c["doc_id"]: c["title"] for c in chunks}
             sources = [{"document_id": doc_id, "title": titles[doc_id]} for doc_id in dict.fromkeys(cited)
@@ -103,8 +115,8 @@ def ask(body: AskRequest,
             if knowledge.current_version(tenant_id) != version:
                 continue
             span.set_attribute("app.origin", "model")
-            span.set_attribute("app.prompt", messages[1]["content"])
-            span.set_attribute("app.answer", answer)
+            if telemetry.capture_content():
+                span.set_attribute("app.answer", answer)
             span.set_attribute("app.total_tokens", usage.get("total_tokens", 0))
             return {**response, "origin": "model"}
         raise HTTPException(status_code=503, detail="base alterada durante a consulta; tente novamente")
