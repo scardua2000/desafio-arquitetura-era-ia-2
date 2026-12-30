@@ -1,0 +1,17 @@
+services:
+  capture-proxy:
+    image: python:3.12-slim
+    command: ["python", "/capture/proxy.py"]
+    volumes:
+      - ./evals/capture_proxy.py:/capture/proxy.py:ro
+    ports:
+      - "127.0.0.1:18090:8092"
+    depends_on:
+      provider-fake:
+        condition: service_healthy
+  app:
+    environment:
+      PROVIDER_BASE_URL: http://capture-proxy:8092/openai/v1
+    depends_on:
+      capture-proxy:
+        condition: service_started
