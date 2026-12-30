@@ -84,5 +84,5 @@ Os caches entraram como otimização de custo por pergunta (CHANGELOG 2026-07-01
 
 ## Referências a completar depois da suíte e das ADRs
 
-- ADR: *a completar* (chave e política do cache, INC-01 e INC-02)
+- ADR: [0001 — chave e política do cache](../adr/0001-cache-empresa-pessoal.md) (INC-01 e INC-02)
 - Itens da suíte: inc01-empresa-exato, inc01-empresa-semantico; não-regressão: nreg-cache-mesma-empresa-exato, nreg-cache-mesma-empresa-semantico (ver ../../evals/README.md).

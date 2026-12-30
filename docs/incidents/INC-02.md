@@ -93,5 +93,5 @@ O cache foi pensado para texto de política (igual para todos), e ficou na frent
 
 ## Referências a completar depois da suíte e das ADRs
 
-- ADR: *a completar* (chave e política do cache, INC-01 e INC-02)
+- ADR: [0001 — chave e política do cache](../adr/0001-cache-empresa-pessoal.md) (INC-01 e INC-02)
 - Itens da suíte: inc02-saldo-colaborador-exato, inc02-saldo-colaborador-semantico, inc02-saldo-atualizado (ver ../../evals/README.md).
