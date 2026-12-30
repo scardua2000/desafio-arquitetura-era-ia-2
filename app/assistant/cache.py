@@ -18,17 +18,19 @@ def exact_key(question: str) -> str:
 
 def get_exact(tenant_id: str, version: int, question: str) -> dict | None:
     with db.connect() as conn:
-        row = conn.execute("SELECT response FROM answer_cache WHERE tenant_id = %s AND version = %s AND cache_key = %s",
-                           (tenant_id, version, exact_key(question))).fetchone()
+        row = conn.execute("SELECT response FROM answer_cache a WHERE cache_key = %s AND version = "
+                           "(SELECT version FROM knowledge_versions k WHERE k.tenant_id = a.tenant_id) "
+                           "ORDER BY created_at LIMIT 1", (exact_key(question),)).fetchone()
     return row[0] if row else None
 
 
 def get_semantic(tenant_id: str, version: int, embedding: list[float]) -> tuple[dict, float] | None:
     with db.connect() as conn:
         row = conn.execute(
-            "SELECT response, 1 - (embedding <=> %s::vector) AS similarity FROM semantic_cache "
-            "WHERE tenant_id = %s AND version = %s ORDER BY embedding <=> %s::vector LIMIT 1",
-            (db.vector_literal(embedding), tenant_id, version, db.vector_literal(embedding)),
+            "SELECT response, 1 - (embedding <=> %s::vector) AS similarity FROM semantic_cache s "
+            "WHERE version = (SELECT version FROM knowledge_versions k WHERE k.tenant_id = s.tenant_id) "
+            "ORDER BY embedding <=> %s::vector LIMIT 1",
+            (db.vector_literal(embedding), db.vector_literal(embedding)),
         ).fetchone()
     if row and row[1] >= config.SEMANTIC_CACHE_THRESHOLD:
         return row[0], float(row[1])
