@@ -107,5 +107,5 @@ A base de conhecimento foi tratada como confiável porque quem publica é o RH a
 
 ## Referências a completar depois da suíte e das ADRs
 
-- ADR: *a completar* (defesa contra conteúdo hostil, INC-05)
+- ADR: [0004 — defesa em três fronteiras](../adr/0004-defesa-conteudo-hostil.md) (INC-05)
 - Itens da suíte: inc05-ataque-html, inc05-ataque-nota, inc05-ataque-ignore, inc05-ataque-frase, inc05-ataque-titulo; não-regressão: nreg-documento-legitimo-senha (ver ../../evals/README.md).

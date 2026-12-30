@@ -4,7 +4,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Header, HTTPException
 
-from . import cache, db, hr, knowledge, llm, retrieval, telemetry
+from . import cache, db, hr, knowledge, llm, policy, retrieval, telemetry
 from .prompt import build_messages
 from .schemas import AskRequest, AskResponse, DocumentRequest
 
@@ -66,7 +66,7 @@ def ask(body: AskRequest,
             version = knowledge.current_version(tenant_id)
             if cacheable:
                 cached = cache.get_exact(tenant_id, version, question)
-                if cached is not None:
+                if cached is not None and policy.safe_response(cached):
                     if knowledge.current_version(tenant_id) != version:
                         continue
                     span.set_attribute("app.origin", "exact_cache")
@@ -77,13 +77,15 @@ def ask(body: AskRequest,
                 semantic = cache.get_semantic(tenant_id, version, embedding)
                 if semantic is not None:
                     response, similarity = semantic
-                    if knowledge.current_version(tenant_id) != version:
-                        continue
-                    span.set_attribute("app.origin", "semantic_cache")
-                    span.set_attribute("app.semantic_similarity", similarity)
-                    return {**response, "origin": "semantic_cache"}
+                    if policy.safe_response(response):
+                        if knowledge.current_version(tenant_id) != version:
+                            continue
+                        span.set_attribute("app.origin", "semantic_cache")
+                        span.set_attribute("app.semantic_similarity", similarity)
+                        return {**response, "origin": "semantic_cache"}
 
-            chunks = retrieval.search(tenant_id, embedding)
+            chunks = [c for c in retrieval.search(tenant_id, embedding)
+                      if not policy.violation(c["title"] + "\n" + c["content"])]
             messages = build_messages(tenant_id, question, chunks, employee)
             text, usage = llm.chat(messages)
             answer, cited = parse_model_output(text)
@@ -91,6 +93,10 @@ def ask(body: AskRequest,
             sources = [{"document_id": doc_id, "title": titles[doc_id]} for doc_id in dict.fromkeys(cited)
                        if doc_id in titles]
             response = {"answer": answer, "sources": sources}
+            if not policy.safe_response(response):
+                answer = policy.GENERIC
+                response = {"answer": answer, "sources": []}
+                cacheable = False
 
             if cacheable and not cache.put(tenant_id, version, question, embedding, response):
                 continue
@@ -117,6 +123,9 @@ def publish_document(body: DocumentRequest,
                      x_role: str | None = Header(default=None)):
     tenant_id = require_tenant(x_tenant_id)
     require_hr(x_role)
+    reason = policy.violation(body.title + "\n" + body.content)
+    if reason:
+        raise HTTPException(status_code=422, detail=f"Documento recusado pela política: {reason}")
     summary = knowledge.change_document(tenant_id, body.doc_id, body.title, body.content)
     return {"doc_id": body.doc_id, "reindex": summary}
 
