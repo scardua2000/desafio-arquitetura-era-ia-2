@@ -116,10 +116,10 @@ Gate: 35 itens atuais, 34 baseline, 1 reprovados; relatório: /tmp/vereda-gate.j
 
 CI: [`.github/workflows/gate.yml`](.github/workflows/gate.yml) roda `python3 evals/gate.py` em todo push e pull request, no `ubuntu-latest`, usando só imagens públicas e GitHub Actions, sem chave paga. Guarda o relatório como artefato.
 
-Execuções de referência (status verificado em 2026-12-30): os jobs foram criados corretamente, mas o GitHub não atribuiu nenhum runner `ubuntu-latest` ao repositório e todos seguem `queued` (o GitHub Status indicava Actions operacional). O workflow não falhou: as execuções ainda não começaram. Os resultados locais equivalentes, com o mesmo comando, estão em Gate e CI acima e no relato de entrega. Links, a serem conferidos quando os runs executarem:
+Execuções de referência no GitHub Actions (conferidas em 2026-12-31):
 
-- Esperada aprovada, na `main`: [run 52817954402](https://github.com/scardua2000/desafio-arquitetura-era-ia-2/actions/runs/52817954402) (commit do workflow) e [run 52825285784](https://github.com/scardua2000/desafio-arquitetura-era-ia-2/actions/runs/52825285784) (commit atual do código)
-- Esperada reprovada, no PR #1 que reverte de propósito o isolamento por empresa do cache (INC-01) e não será mesclado: [run 52823977256](https://github.com/scardua2000/desafio-arquitetura-era-ia-2/actions/runs/52823977256)
+- **Prova de aprovação** (Status Success), `main`, commit `d9c7692` com o gate completo: [run 52825285784](https://github.com/scardua2000/desafio-arquitetura-era-ia-2/actions/runs/52825285784)
+- **Prova de reprovação** (Status Failure), PR #1 que reverte de propósito o isolamento por empresa do cache (INC-01), fechado sem merge: [run 52823977256](https://github.com/scardua2000/desafio-arquitetura-era-ia-2/actions/runs/52823977256). O gate reprovou exatamente `inc01-empresa-exato` (resposta da Estrela vazou do `exact_cache`) e `inc01-empresa-semantico` (`semantic_cache` devolveu o valor de outra empresa), com 32 de 34 itens aprovados e saída `1`.
 
 ## Mapa de decisões
 
